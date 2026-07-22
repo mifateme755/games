@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>سفر فضانورد به زمین</title>
+<style>
+  /* ---------- تنظیمات پایه ---------- */
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+  }
+
+  body {
+    direction: rtl;
+    font-family: "Vazirmatn", "Segoe UI Symbol", "Noto Sans", "Tahoma", "Arial", sans-serif;
+    background: linear-gradient(160deg, #6d28d9 0%, #7c3aed 30%, #4facfe 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ستاره‌های پس‌زمینه */
+  .stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    background: #ffffff;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: twinkle 2.5s infinite ease-in-out;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+  }
+
+  /* ---------- کارت اصلی بازی (Glassmorphism) ---------- */
+  .game-card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-radius: 28px;
+    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.35);
+    padding: 24px;
+    text-align: center;
+    color: #ffffff;
+  }
+
+  h1 {
+    font-size: 26px;
+    margin: 0 0 8px 0;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+
+  .subtitle {
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 16px;
+    opacity: 0.95;
+  }
+
+  /* ---------- صحنه فضا: فضانورد و زمین ---------- */
+  .space-scene {
+    position: relative;
+    width: 100%;
+    height: 160px;
+    margin: 12px 0 20px 0;
+    background: rgba(0,0,0,0.15);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.25);
+  }
+
+  .earth {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #4ade80, #22c55e 40%, #16a34a 70%, #15803d);
+    box-shadow: 0 0 25px rgba(74, 222, 128, 0.6), inset -6px -6px 14px rgba(0,0,0,0.3);
+    animation: earthSpin 8s linear infinite;
+  }
+
+  @keyframes earthSpin {
+    0% { box-shadow: 0 0 25px rgba(74, 222, 128, 0.6), inset -6px -6px 14px rgba(0,0,0,0.3); }
+    50% { box-shadow: 0 0 35px rgba(74, 222, 128, 0.9), inset -6px -6px 14px rgba(0,0,0,0.3); }
+    100% { box-shadow: 0 0 25px rgba(74, 222, 128, 0.6), inset -6px -6px 14px rgba(0,0,0,0.3); }
+  }
+
+  .astronaut {
+    position: absolute;
+    bottom: 30px;
+    right: 20px;
+    font-size: 48px;
+    transition: right 0.8s ease-in-out, bottom 0.8s ease-in-out;
+    animation: floatAstro 2.4s ease-in-out infinite;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35));
+  }
+
+  @keyframes floatAstro {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-10px) rotate(4deg); }
+  }
+
+  .rocket-trail {
+    position: absolute;
+    font-size: 20px;
+    opacity: 0.85;
+    animation: sparkle 1.2s infinite ease-in-out;
+  }
+
+  @keyframes sparkle {
+    0%, 100% { opacity: 0.3; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* ---------- امتیاز ---------- */
+  .score-board {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.2);
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 999px;
+    padding: 8px 20px;
+    margin-bottom: 18px;
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  /* ---------- عبارت ریاضی ---------- */
+  .math-box {
+    background: rgba(255,255,255,0.92);
+    border-radius: 20px;
+    padding: 22px 10px;
+    margin-bottom: 20px;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.08);
+  }
+
+  .math-expression {
+    font-family: "Segoe UI Symbol", "Noto Sans", "Arial", "Tahoma", sans-serif;
+    font-size: 42px;
+    font-weight: bold;
+    color: #4c1d95;
+    letter-spacing: 3px;
+    line-height: 1.5;
+    direction: ltr;
+    display: inline-block;
+    unicode-bidi: isolate;
+  }
+
+  /* ---------- ورودی پاسخ ---------- */
+  .answer-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  #answerInput {
+    flex: 1;
+    font-size: 22px;
+    text-align: center;
+    padding: 12px 10px;
+    border-radius: 16px;
+    border: 2px solid rgba(255,255,255,0.5);
+    background: rgba(255,255,255,0.85);
+    color: #4c1d95;
+    font-weight: bold;
+    outline: none;
+    direction: ltr;
+  }
+
+  #answerInput:focus {
+    border-color: #ffe066;
+    box-shadow: 0 0 0 4px rgba(255, 224, 102, 0.35);
+  }
+
+  /* ---------- دکمه‌های Glassmorphism ---------- */
+  .btn {
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    border-radius: 16px;
+    padding: 12px 22px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-3px) scale(1.03);
+    background: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+
+  .btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .btn-check {
+    width: 100%;
+    background: rgba(255, 224, 102, 0.35);
+    border-color: rgba(255, 224, 102, 0.6);
+  }
+
+  .btn-check:hover {
+    background: rgba(255, 224, 102, 0.55);
+  }
+
+  /* ---------- پیام بازخورد ---------- */
+  .feedback {
+    min-height: 30px;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    transition: opacity 0.3s ease;
+  }
+
+  .feedback.correct {
+    color: #bbf7d0;
+  }
+
+  .feedback.wrong {
+    color: #fecaca;
+  }
+
+  /* ---------- صفحه پیروزی ---------- */
+  .win-screen {
+    display: none;
+  }
+
+  .win-screen.show {
+    display: block;
+    animation: popIn 0.5s ease;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .win-message {
+    font-size: 26px;
+    font-weight: bold;
+    margin: 10px 0 20px 0;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  @media (max-width: 400px) {
+    .math-expression {
+      font-size: 34px;
+    }
+    h1 {
+      font-size: 22px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="game-card">
+
+  <div id="playScreen">
+    <h1>🚀 سفر فضانورد به زمین 🌍</h1>
+    <p class="subtitle">در هر قسمت پاسخ عبارت توان‌دار را بنویس تا بتوانی فضانورد را به زمین برسانی.</p>
+
+    <div class="score-board">
+      ⭐ امتیاز: <span id="scoreValue">0</span>
+    </div>
+
+    <div class="space-scene">
+      <div class="earth"></div>
+      <div class="rocket-trail" id="trail1">✨</div>
+      <div class="rocket-trail" id="trail2">💫</div>
+      <div class="astronaut" id="astronaut">🧑‍🚀</div>
+    </div>
+
+    <div class="math-box">
+      <div class="math-expression" id="expression">(6⁰)⁴</div>
+    </div>
+
+    <div class="answer-row">
+      <input type="text" id="answerInput" inputmode="numeric" placeholder="پاسخ را بنویس" autocomplete="off">
+    </div>
+
+    <button class="btn btn-check" id="checkBtn">بررسی پاسخ ✅</button>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <div class="win-screen" id="winScreen">
+    <div class="win-message">🎉 تبریک! شما به زمین رسیدید. 🌍</div>
+    <button class="btn" id="restartBtn">🔄 شروع مجدد بازی</button>
+  </div>
+
+</div>
+
+<script>
+  /* ==========================================================
+     بازی آموزشی توان برای کودکان
+     تمام منطق بازی با جاوااسکریپت ساده (Vanilla JS)
+  ========================================================== */
+
+  // ---------- ساخت ستاره‌های پس‌زمینه ----------
+  (function createStars() {
+    const starsContainer = document.getElementById('stars');
+    const starCount = 40;
+    for (let i = 0; i < starCount; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 3 + 1;
+      star.style.width = size + 'px';
+      star.style.height = size + 'px';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.animationDelay = (Math.random() * 2) + 's';
+      starsContainer.appendChild(star);
+    }
+  })();
+
+  // ---------- لیست سؤالات (ترتیب ثابت، بدون تصادفی‌سازی) ----------
+  const questions = [
+    { expression: "(6⁰)⁴", answer: "1" },
+    { expression: "(5²)²", answer: "625" },
+    { expression: "(2³)²", answer: "64" },
+    { expression: "(4³)¹", answer: "64" },
+    { expression: "(1⁹)⁵", answer: "1" }
+  ];
+
+  // ---------- متغیرهای وضعیت بازی ----------
+  let currentQuestionIndex = 0;
+  let score = 0;
+  const winningScore = 5;
+
+  // ---------- عناصر HTML ----------
+  const expressionEl = document.getElementById('expression');
+  const answerInput = document.getElementById('answerInput');
+  const checkBtn = document.getElementById('checkBtn');
+  const feedbackEl = document.getElementById('feedback');
+  const scoreValueEl = document.getElementById('scoreValue');
+  const astronautEl = document.getElementById('astronaut');
+  const playScreen = document.getElementById('playScreen');
+  const winScreen = document.getElementById('winScreen');
+  const restartBtn = document.getElementById('restartBtn');
+
+  // ---------- نمایش سؤال جاری ----------
+  function showQuestion() {
+    const question = questions[currentQuestionIndex];
+    expressionEl.textContent = question.expression;
+    answerInput.value = '';
+    feedbackEl.textContent = '';
+    feedbackEl.className = 'feedback';
+    answerInput.focus();
+  }
+
+  // ---------- حرکت فضانورد به سمت زمین ----------
+  function moveAstronautCloser() {
+    // فضانورد با هر پاسخ صحیح کمی به سمت راست (سمت زمین) نزدیک‌تر می‌شود
+    const step = 100 / winningScore; // درصد جابجایی برای هر پاسخ صحیح
+    const currentRight = parseFloat(astronautEl.style.right) || 20;
+    // مقدار right را کم می‌کنیم تا فضانورد به چپ (سمت زمین) نزدیک شود
+    let newRight = currentRight + step * 2.2;
+    astronautEl.style.right = newRight + '%';
+  }
+
+  // ---------- بررسی پاسخ ----------
+  function checkAnswer() {
+    const userAnswer = answerInput.value.trim();
+    const correctAnswer = questions[currentQuestionIndex].answer;
+
+    if (userAnswer === '') {
+      feedbackEl.textContent = 'لطفاً یک پاسخ بنویس! ✏️';
+      feedbackEl.className = 'feedback wrong';
+      return;
+    }
+
+    if (userAnswer === correctAnswer) {
+      // پاسخ صحیح
+      score++;
+      scoreValueEl.textContent = score;
+      feedbackEl.textContent = 'آفرین! پاسخ درست بود 🌟';
+      feedbackEl.className = 'feedback correct';
+      moveAstronautCloser();
+
+      if (score >= winningScore) {
+        // پایان بازی با پیروزی
+        setTimeout(showWinScreen, 700);
+      } else {
+        // رفتن به سؤال بعدی
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+          setTimeout(showQuestion, 700);
+        } else {
+          // اگر سؤالات تمام شدند ولی امتیاز کافی نبود (حالت احتیاطی)
+          setTimeout(showWinScreen, 700);
+        }
+      }
+    } else {
+      // پاسخ اشتباه - فقط پیام نمایش داده می‌شود، امتیاز کم نمی‌شود
+      feedbackEl.textContent = 'اشتباه بود، دوباره امتحان کن! 💫';
+      feedbackEl.className = 'feedback wrong';
+    }
+  }
+
+  // ---------- نمایش صفحه پیروزی ----------
+  function showWinScreen() {
+    playScreen.classList.add('hidden');
+    winScreen.classList.add('show');
+  }
+
+  // ---------- شروع مجدد بازی ----------
+  function restartGame() {
+    currentQuestionIndex = 0;
+    score = 0;
+    scoreValueEl.textContent = 0;
+    astronautEl.style.right = '20px';
+    winScreen.classList.remove('show');
+    playScreen.classList.remove('hidden');
+    showQuestion();
+  }
+
+  // ---------- رویدادها ----------
+  checkBtn.addEventListener('click', checkAnswer);
+
+  answerInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      checkAnswer();
+    }
+  });
+
+  restartBtn.addEventListener('click', restartGame);
+
+  // ---------- شروع بازی ----------
+  showQuestion();
+</script>
+
+</body>
+</html>
